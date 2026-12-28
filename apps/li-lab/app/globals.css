@@ -313,36 +313,39 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .birthday-gift__stars i:nth-child(4) { animation-delay: -2.1s; background: var(--pink); left: 22%; top: 74%; }
 .birthday-gift__stars i:nth-child(5) { animation-delay: -1.8s; background: var(--green); left: 68%; top: 83%; }
 .birthday-gift__stars i:nth-child(6) { animation-delay: -.8s; left: 35%; top: 12%; }
-.birthday-gift__package-scene, .birthday-gift__cake-scene { display: grid; margin: auto; max-width: 1180px; padding: 80px 64px; position: relative; width: 100%; }
-.birthday-gift__package-scene { align-items: center; gap: 8vw; grid-template-columns: minmax(0, 1fr) minmax(330px, 470px); }
-.birthday-gift__copy { display: grid; gap: 20px; max-width: 530px; }
-.birthday-gift__copy h1 { color: var(--blue); font: 400 clamp(58px, 7vw, 96px)/.9 "Newsreader", serif; letter-spacing: -.045em; margin: 0; }
-.birthday-gift__copy p { color: var(--muted); font-family: var(--font-subtitle); font-size: 20px; font-weight: 300; margin: 0; }
+.birthday-gift__package-scene, .birthday-gift__cake-scene { display: grid; margin: auto; max-width: 1160px; padding: 72px 58px; position: relative; width: 100%; }
+.birthday-gift__package-scene { align-items: center; gap: 7vw; grid-template-columns: minmax(0, 1fr) minmax(330px, 450px); }
+.birthday-gift__copy { display: grid; gap: 22px; max-width: 500px; }
+.birthday-gift__copy h1 { color: var(--blue); font: 400 clamp(54px, 6.6vw, 88px)/.94 "Newsreader", serif; letter-spacing: -.045em; margin: 0; }
+.birthday-gift__copy p { color: var(--muted); font: 500 12px/1.4 "IBM Plex Mono", monospace; letter-spacing: .16em; margin: 4px 0 0; text-transform: uppercase; }
 .birthday-gift__package-button { background: transparent; border: 0; cursor: grab; display: block; height: 400px; justify-self: center; position: relative; touch-action: none; width: 400px; }
 .birthday-gift__package-button:active { cursor: grabbing; }
 .birthday-gift__box { background: linear-gradient(135deg, #e5f2ff 0%, #c6def5 100%); border: 1px solid rgba(22, 129, 237, .34); bottom: 69px; height: 192px; left: 42px; position: absolute; transform: skewY(-4deg); width: 318px; }
 .birthday-gift__box::after { background: rgba(255, 255, 255, .18); content: ""; inset: 0 45% 0 0; position: absolute; }
 .birthday-gift__box-lid { background: #d6e9fb; border: 1px solid rgba(22, 129, 237, .4); height: 47px; left: 25px; position: absolute; top: 117px; transform: skewY(-4deg) rotate(-3deg); width: 354px; z-index: 2; }
-.birthday-gift__ribbon { background: linear-gradient(90deg, rgba(239, 117, 170, .95), #f4a6c6); position: absolute; z-index: 4; }
-.birthday-gift__ribbon--vertical { bottom: 66px; height: 204px; left: 187px; width: 30px; }
-.birthday-gift__ribbon--horizontal { height: 28px; left: 37px; top: 133px; transform: rotate(-3deg); width: 330px; }
-.birthday-gift__bow { left: 172px; position: absolute; top: 78px; z-index: 5; }
-.birthday-gift__bow i { border: 12px solid #ef75aa; display: block; height: 70px; position: absolute; top: 0; width: 100px; }
-.birthday-gift__bow i:first-child { border-radius: 70% 25% 70% 25%; right: 11px; transform: rotate(18deg); }
-.birthday-gift__bow i:nth-child(2) { border-radius: 25% 70% 25% 70%; right: -91px; transform: rotate(-18deg); }
-.birthday-gift__bow b { background: var(--pink); border: 7px solid #f8bfd5; border-radius: 50%; display: block; height: 35px; position: absolute; right: -43px; top: 25px; width: 35px; }
+.birthday-gift__ribbon-art { inset: 0; pointer-events: none; position: absolute; z-index: 4; }
+.birthday-gift__ribbon-art svg { height: 100%; overflow: visible; width: 100%; }
+.birthday-gift__ribbon-group { transform-box: fill-box; transform-origin: center; }
+.birthday-gift__ribbon-band, .birthday-gift__ribbon-highlight, .birthday-gift__ribbon-bow, .birthday-gift__ribbon-tail, .birthday-gift__ribbon-knot { transform-box: fill-box; transform-origin: center; }
+.birthday-gift__ribbon-highlight { mix-blend-mode: screen; }
+.birthday-gift__ribbon-tail { transform-origin: 50% 0; }
 .birthday-gift__hint { bottom: 21px; color: var(--muted); font: 500 10px/1.4 "IBM Plex Mono", monospace; left: 0; letter-spacing: .08em; position: absolute; right: 0; text-align: center; }
 .birthday-gift--opening .birthday-gift__box-lid { animation: birthday-lid-open 1.5s cubic-bezier(.22,.8,.3,1) forwards; }
-.birthday-gift--opening .birthday-gift__ribbon--vertical { animation: birthday-ribbon-drop 1.35s ease forwards; }
-.birthday-gift--opening .birthday-gift__ribbon--horizontal, .birthday-gift--opening .birthday-gift__bow { animation: birthday-ribbon-fade 1s ease forwards; }
+.birthday-gift--opening .birthday-gift__ribbon-band--vertical, .birthday-gift--opening .birthday-gift__ribbon-highlight--vertical { animation: birthday-ribbon-slip 1.45s cubic-bezier(.22,.75,.3,1) forwards; }
+.birthday-gift--opening .birthday-gift__ribbon-band--horizontal, .birthday-gift--opening .birthday-gift__ribbon-highlight--horizontal { animation: birthday-ribbon-release 1.25s cubic-bezier(.22,.75,.3,1) forwards; }
+.birthday-gift--opening .birthday-gift__ribbon-bow--left { animation: birthday-bow-left 1.15s cubic-bezier(.22,.75,.3,1) forwards; }
+.birthday-gift--opening .birthday-gift__ribbon-bow--right { animation: birthday-bow-right 1.15s cubic-bezier(.22,.75,.3,1) forwards; }
+.birthday-gift--opening .birthday-gift__ribbon-tail--left { animation: birthday-tail-left 1.35s cubic-bezier(.22,.75,.3,1) forwards; }
+.birthday-gift--opening .birthday-gift__ribbon-tail--right { animation: birthday-tail-right 1.35s cubic-bezier(.22,.75,.3,1) forwards; }
+.birthday-gift--opening .birthday-gift__ribbon-knot { animation: birthday-knot-drop 1.25s cubic-bezier(.22,.75,.3,1) forwards; }
 .birthday-gift--opening .birthday-gift__hint { opacity: 0; }
-.birthday-gift__cake-scene { align-items: center; gap: 52px; grid-template-columns: minmax(0, 1fr) minmax(340px, 470px); }
-.birthday-gift__cake-copy { display: grid; gap: 20px; max-width: 560px; }
-.birthday-gift__wish { color: var(--blue); font: 400 clamp(46px, 5vw, 74px)/1.02 "Newsreader", "Songti SC", serif; letter-spacing: -.035em; margin: 0; }
+.birthday-gift__cake-scene { align-items: center; gap: 42px; grid-template-columns: minmax(0, 1fr) minmax(340px, 450px); }
+.birthday-gift__cake-copy { display: grid; gap: 18px; max-width: 520px; }
+.birthday-gift__wish { color: var(--blue); font: 400 clamp(42px, 4.6vw, 66px)/1.04 "Newsreader", "Songti SC", serif; letter-spacing: -.035em; margin: 0; }
 .birthday-gift__wish span { font-size: .64em; line-height: 1.3; }
-.birthday-gift__wish-note { color: var(--muted); font-family: var(--font-subtitle); font-size: 18px; font-weight: 300; margin: 0; max-width: 400px; }
+.birthday-gift__wish-note { color: var(--muted); font-family: var(--font-subtitle); font-size: 17px; font-weight: 300; line-height: 1.55; margin: 0; max-width: 390px; }
 .birthday-gift__cake-wrap { align-items: center; display: flex; flex-direction: column; justify-content: end; min-height: 430px; position: relative; }
-.birthday-gift__halo { background: radial-gradient(circle, rgba(226, 189, 37, .24) 0, rgba(226, 189, 37, .08) 42%, transparent 70%); height: 390px; position: absolute; top: -30px; width: 390px; }
+.birthday-gift__halo { background: radial-gradient(circle, rgba(226, 189, 37, .24) 0, rgba(226, 189, 37, .08) 42%, transparent 70%); height: 390px; pointer-events: none; position: absolute; top: -30px; width: 390px; }
 .birthday-gift__candle { background: transparent; border: 0; cursor: pointer; height: 176px; padding: 0; position: relative; width: 60px; z-index: 2; }
 .birthday-gift__candle-body { background: repeating-linear-gradient(-45deg, #f7d9e6 0 9px, #ef75aa 9px 13px); border: 1px solid rgba(239, 117, 170, .5); bottom: 0; height: 116px; left: 17px; position: absolute; width: 26px; }
 .birthday-gift__wick { background: var(--navy); bottom: 115px; height: 17px; left: 29px; position: absolute; width: 2px; }
@@ -354,7 +357,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .birthday-gift__cake span:nth-child(1) { left: 48px; }.birthday-gift__cake span:nth-child(2) { left: 142px; }.birthday-gift__cake span:nth-child(3) { left: 235px; }
 .birthday-gift__plate { background: #e4edf4; border: 1px solid rgba(22, 129, 237, .22); border-radius: 50%; bottom: 2px; height: 30px; position: absolute; width: 370px; }
 .birthday-gift__candle-hint { color: var(--muted); font: 500 10px "IBM Plex Mono", monospace; letter-spacing: .05em; margin: 25px 0 0; text-transform: uppercase; }
-.birthday-gift__actions { align-items: start; display: flex; min-height: 54px; }
+.birthday-gift__actions { align-items: start; display: flex; min-height: 54px; position: relative; z-index: 3; }
 .birthday-gift__waiting { color: var(--muted); font-family: var(--font-subtitle); font-size: 16px; }
 .birthday-gift__enter { background: transparent; border: 0; border-bottom: 1px solid var(--blue); color: var(--blue); font-size: 19px; padding: 0 0 5px; }
 .birthday-gift__enter span { display: inline-block; margin-left: 8px; transition: transform .2s ease; }
@@ -364,8 +367,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .birthday-gift--entering { animation: birthday-exit .8s ease forwards; }
 
 @keyframes birthday-lid-open { to { opacity: .15; transform: translateY(-105px) rotate(-10deg); } }
-@keyframes birthday-ribbon-drop { to { opacity: 0; transform: translateY(145px) rotate(5deg); } }
-@keyframes birthday-ribbon-fade { to { opacity: 0; transform: scale(.7); } }
+@keyframes birthday-ribbon-slip { 0% { opacity: 1; transform: translateY(0) rotate(0); } 35% { transform: translateY(9px) rotate(-1deg); } 100% { opacity: 0; transform: translateY(160px) rotate(6deg) skewX(4deg); } }
+@keyframes birthday-ribbon-release { 0% { opacity: 1; transform: translateX(0) rotate(0); } 45% { transform: translateX(16px) rotate(4deg); } 100% { opacity: 0; transform: translateX(86px) translateY(22px) rotate(13deg); } }
+@keyframes birthday-bow-left { 0% { opacity: 1; transform: rotate(0); } 100% { opacity: 0; transform: translate(-74px, -26px) rotate(-26deg); } }
+@keyframes birthday-bow-right { 0% { opacity: 1; transform: rotate(0); } 100% { opacity: 0; transform: translate(76px, -14px) rotate(28deg); } }
+@keyframes birthday-tail-left { 0% { opacity: 1; transform: rotate(0); } 100% { opacity: 0; transform: translate(-70px, 128px) rotate(-35deg); } }
+@keyframes birthday-tail-right { 0% { opacity: 1; transform: rotate(0); } 100% { opacity: 0; transform: translate(88px, 108px) rotate(32deg); } }
+@keyframes birthday-knot-drop { 0% { opacity: 1; transform: scale(1); } 55% { transform: translateY(18px) scale(1.05); } 100% { opacity: 0; transform: translateY(112px) rotate(18deg) scale(.68); } }
 @keyframes birthday-arrive { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes birthday-flame { 0%, 100% { filter: blur(.15px); transform: rotate(43deg) scale(.94); } 50% { filter: blur(.5px); transform: rotate(49deg) translate(-2px, -3px) scale(1.06); } }
 @keyframes birthday-flame-out { to { opacity: 0; transform: translateY(-25px) scale(.2) rotate(45deg); } }
@@ -418,13 +426,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .research-reader { grid-template-columns: 1fr; }
   .issue-rail { border-bottom: 1px solid var(--line); border-right: 0; max-height: 310px; position: static; }
   .research-issue-content { padding-inline: 20px; }
-  .birthday-gift__package-scene, .birthday-gift__cake-scene { gap: 36px; grid-template-columns: 1fr; padding: 72px 38px; text-align: center; }
+  .birthday-gift__package-scene, .birthday-gift__cake-scene { align-content: center; gap: 20px; grid-template-columns: 1fr; min-height: 100vh; padding: 30px 38px; text-align: center; }
   .birthday-gift__copy, .birthday-gift__cake-copy { justify-items: center; margin-inline: auto; }
   .birthday-gift__copy h1 { font-size: clamp(54px, 11vw, 78px); }
   .birthday-gift__copy p, .birthday-gift__wish-note { font-size: 17px; }
   .birthday-gift__package-button { height: 340px; transform: scale(.82); }
-  .birthday-gift__cake-scene { padding-top: 54px; }
-  .birthday-gift__cake-wrap { min-height: 360px; transform: scale(.82); }
+  .birthday-gift__cake-scene { row-gap: 12px; }
+  .birthday-gift__wish { font-size: 40px; }
+  .birthday-gift__cake-wrap { min-height: 250px; transform: scale(.78); }
   .birthday-gift__actions { justify-content: center; }
 }
 
@@ -452,11 +461,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .draft-mode-bar { align-items: flex-start; flex-direction: column; }
   .draft-mode-bar > .meta { padding-left: 12px; }
   .birthday-gift::before { inset: 14px; }
-  .birthday-gift__package-scene, .birthday-gift__cake-scene { padding: 58px 24px; }
+  .birthday-gift__package-scene, .birthday-gift__cake-scene { gap: 14px; padding: 24px; }
   .birthday-gift__copy h1 { font-size: 55px; }
   .birthday-gift__package-button { transform: scale(.68); }
-  .birthday-gift__cake-scene { gap: 4px; padding-top: 36px; }
-  .birthday-gift__cake-wrap { min-height: 330px; transform: scale(.68); }
-  .birthday-gift__wish { font-size: 46px; }
+  .birthday-gift__cake-scene { gap: 8px; }
+  .birthday-gift__cake-wrap { min-height: 250px; transform: scale(.72); }
+  .birthday-gift__wish { font-size: 40px; }
   .birthday-gift__waiting { font-size: 14px; }
 }

@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BirthdayGift } from "@/components/birthday-gift";
+import { SiteFooter } from "@/components/site-footer";
 
 describe("BirthdayGift", () => {
   beforeEach(() => {
@@ -60,6 +61,22 @@ describe("BirthdayGift", () => {
     window.history.pushState({}, "", "/?birthday=1");
     render(<BirthdayGift />);
     act(() => vi.advanceTimersByTime(0));
+    expect(screen.getByRole("button", { name: "Open your birthday gift" })).toBeInTheDocument();
+    window.history.replaceState({}, "", "/");
+  });
+
+  it("reopens immediately from the footer without a page refresh", async () => {
+    window.localStorage.setItem("li-lab-birthday-gift-v1", "opened");
+    render(<><BirthdayGift /><SiteFooter /></>);
+    act(() => vi.advanceTimersByTime(0));
+    expect(screen.queryByRole("button", { name: "Open your birthday gift" })).not.toBeInTheDocument();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("link", { name: "REOPEN BIRTHDAY GIFT" }));
+      await Promise.resolve();
+    });
+
+    expect(window.location.search).toBe("?birthday=1");
     expect(screen.getByRole("button", { name: "Open your birthday gift" })).toBeInTheDocument();
     window.history.replaceState({}, "", "/");
   });

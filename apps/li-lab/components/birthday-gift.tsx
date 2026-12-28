@@ -39,11 +39,16 @@ export function BirthdayGift() {
       setBlown(false);
       setPhase("package");
     };
+    const handleLocationChange = () => {
+      if (new URLSearchParams(window.location.search).has("birthday")) replay();
+    };
     window.addEventListener(REPLAY_EVENT, replay);
+    window.addEventListener("popstate", handleLocationChange);
     return () => {
       active = false;
       window.clearTimeout(initTimer);
       window.removeEventListener(REPLAY_EVENT, replay);
+      window.removeEventListener("popstate", handleLocationChange);
     };
   }, []);
 
@@ -102,7 +107,7 @@ export function BirthdayGift() {
           <div className="birthday-gift__copy">
             <div className="eyebrow">A SMALL THING · MADE FOR YOU</div>
             <h1>Open when<br />you’re ready.</h1>
-            <p>There is a little warmth waiting inside.</p>
+            <p>By Chouchou</p>
           </div>
           <button
             className="birthday-gift__package-button"
@@ -114,9 +119,33 @@ export function BirthdayGift() {
           >
             <span className="birthday-gift__box-lid" aria-hidden="true" />
             <span className="birthday-gift__box" aria-hidden="true" />
-            <span className="birthday-gift__ribbon birthday-gift__ribbon--vertical" aria-hidden="true" />
-            <span className="birthday-gift__ribbon birthday-gift__ribbon--horizontal" aria-hidden="true" />
-            <span className="birthday-gift__bow" aria-hidden="true"><i /><i /><b /></span>
+            <span className="birthday-gift__ribbon-art" aria-hidden="true">
+              <svg viewBox="0 0 430 400" role="presentation">
+                <defs>
+                  <linearGradient id="birthday-ribbon-pink" x1="0" x2="1" y1="0" y2="1">
+                    <stop offset="0" stopColor="#f7bfd7" />
+                    <stop offset=".28" stopColor="#ef75aa" />
+                    <stop offset=".62" stopColor="#d94c8d" />
+                    <stop offset="1" stopColor="#f3a9c8" />
+                  </linearGradient>
+                  <filter id="birthday-ribbon-shadow" x="-30%" y="-30%" width="160%" height="170%">
+                    <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#b73b77" floodOpacity=".18" />
+                  </filter>
+                </defs>
+                <g className="birthday-gift__ribbon-group" filter="url(#birthday-ribbon-shadow)">
+                  <path className="birthday-gift__ribbon-band birthday-gift__ribbon-band--horizontal" d="M38 157 C126 145 273 171 388 151" fill="none" stroke="url(#birthday-ribbon-pink)" strokeWidth="28" strokeLinecap="round" />
+                  <path className="birthday-gift__ribbon-highlight birthday-gift__ribbon-highlight--horizontal" d="M40 151 C131 140 271 163 385 145" fill="none" stroke="#ffe7f1" strokeOpacity=".52" strokeWidth="3" strokeLinecap="round" />
+                  <path className="birthday-gift__ribbon-band birthday-gift__ribbon-band--vertical" d="M213 87 C202 151 221 218 211 346" fill="none" stroke="url(#birthday-ribbon-pink)" strokeWidth="30" strokeLinecap="round" />
+                  <path className="birthday-gift__ribbon-highlight birthday-gift__ribbon-highlight--vertical" d="M206 92 C198 161 215 225 204 342" fill="none" stroke="#ffe7f1" strokeOpacity=".48" strokeWidth="3" strokeLinecap="round" />
+                  <path className="birthday-gift__ribbon-bow birthday-gift__ribbon-bow--left" d="M211 113 C169 72 107 75 116 112 C123 141 175 139 211 126 Z" fill="url(#birthday-ribbon-pink)" />
+                  <path className="birthday-gift__ribbon-bow birthday-gift__ribbon-bow--right" d="M216 113 C258 70 321 75 311 112 C303 140 253 139 216 126 Z" fill="url(#birthday-ribbon-pink)" />
+                  <path className="birthday-gift__ribbon-tail birthday-gift__ribbon-tail--left" d="M203 127 C166 154 135 180 109 207 L174 190 L198 144 Z" fill="url(#birthday-ribbon-pink)" />
+                  <path className="birthday-gift__ribbon-tail birthday-gift__ribbon-tail--right" d="M224 127 C260 151 293 177 322 203 L256 187 L228 144 Z" fill="url(#birthday-ribbon-pink)" />
+                  <circle className="birthday-gift__ribbon-knot" cx="214" cy="119" r="19" fill="url(#birthday-ribbon-pink)" />
+                  <circle cx="208" cy="113" r="5" fill="#ffe7f1" fillOpacity=".55" />
+                </g>
+              </svg>
+            </span>
             <span className="birthday-gift__hint">CLICK OR GENTLY PULL THE RIBBON</span>
           </button>
         </section>

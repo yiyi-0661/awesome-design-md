@@ -3,10 +3,16 @@
 import Link from "next/link";
 
 export function SiteFooter() {
+  const replayBirthdayGift = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    window.history.pushState({}, "", "/?birthday=1");
+    window.dispatchEvent(new Event("li-lab:replay-birthday-gift"));
+  };
+
   return (
     <footer className="site-footer">
       <span>LEARN, THINK, CREATE</span>
-      <span className="footer-meta"><Link className="footer-replay" href="/?birthday=1">REOPEN BIRTHDAY GIFT</Link><Link href="/login">MANAGE WORKSPACE</Link><span className="mono">LI LAB · SINGAPORE · 2026</span></span>
+      <span className="footer-meta"><Link className="footer-replay" href="/?birthday=1" onClick={replayBirthdayGift}>REOPEN BIRTHDAY GIFT</Link><Link href="/login">MANAGE WORKSPACE</Link><span className="mono">LI LAB · SINGAPORE · 2026</span></span>
     </footer>
   );
 }
