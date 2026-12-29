@@ -42,6 +42,16 @@ const issue: ResearchIssue = {
 };
 
 describe("Research email edition", () => {
+  it("links each contents entry to the original paper in delivery order, including DOI IDs", () => {
+    const edition = { ...issue, papers: [...issue.papers, { ...issue.papers[0], id: "doi:10.1000/example", title: "Second paper" }] };
+    const { container } = render(<ResearchArchive issues={[edition]} selectedIssue={edition} />);
+    const links = Array.from(container.querySelectorAll("#paper-contents a"));
+    expect(links.map(link => decodeURIComponent(link.getAttribute("href")!.slice(1))))
+      .toEqual(edition.papers.map(paper => paper.id));
+    expect(Array.from(container.querySelectorAll(".research-paper")).map(node => node.id))
+      .toEqual(edition.papers.map(paper => paper.id));
+  });
+
   it("keeps the email content, labels, and field order", () => {
     const { container } = render(<ResearchArchive issues={[issue]} selectedIssue={issue} />);
     const content = container.querySelector(".research-issue-content")?.textContent ?? "";

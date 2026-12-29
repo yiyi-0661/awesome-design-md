@@ -246,7 +246,12 @@ function DraftWorkspace() {
         </aside>
 
         <div className="draft-editor">
-          {!hydrated ? <div className="draft-editor-empty"><div><div className="eyebrow">LOADING LOCAL WORKSPACE</div><p>Restoring your private drafts…</p></div></div> : !selected ? <div className="draft-editor-empty"><div><div className="eyebrow">NO DRAFT SELECTED</div><h2>Begin a new method note.</h2><button className="button primary" type="button" onClick={createDraft}>+ New draft</button></div></div> : (
+          {!hydrated ? <div className="draft-editor-empty"><div><div className="eyebrow">LOADING LOCAL WORKSPACE</div><p>Restoring your private drafts…</p></div></div> : !selected ? (
+            <div className="draft-editor-empty">
+              <div className="eyebrow">{collection === "trash" ? "Trash" : "Private notes"}</div>
+              <h2>{collection === "trash" ? "Archived notes can be restored here." : "Select a draft or start a new note."}</h2>
+            </div>
+          ) : (
             <>
               <div className="draft-editor-bar">
                 <span className="meta">CURRENT DRAFT · {selected.title}</span>

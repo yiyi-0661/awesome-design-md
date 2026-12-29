@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PaperContents } from "./paper-contents";
 import { buildResearchArchive } from "@/lib/research-issues";
 import type { ResearchIssue } from "@/lib/types";
 
@@ -27,7 +28,10 @@ function issueTitle(date: string) {
 
 export function ResearchArchive({ issues, selectedIssue }: { issues: ResearchIssue[]; selectedIssue: ResearchIssue }) {
   const entries = buildResearchArchive(issues);
-  const selectedEntry = entries.find((entry) => entry.issue.id === selectedIssue.id) ?? entries[0];
+  const range = selectedIssue.dateRange;
+  const displayDate = new Date(selectedIssue.date).toLocaleDateString("en-GB", {
+    day: "2-digit", month: "short", year: "numeric", timeZone: "UTC"
+  });
   const years = Array.from(new Set(entries.map((entry) => entry.issue.date.slice(0, 4))));
   const chronological = entries.slice().reverse();
   const issueNumber = chronological.findIndex((entry) => entry.issue.id === selectedIssue.id) + 1;
@@ -40,13 +44,20 @@ export function ResearchArchive({ issues, selectedIssue }: { issues: ResearchIss
           <h1>Research</h1>
           <p>A living archive of papers selected, reviewed, and delivered by Chem Research Radar.</p>
         </div>
-        <div className="status">{String(entries.length).padStart(2, "0")} PUBLISHED ISSUES<br />AI-GENERATED SUMMARIES</div>
       </header>
 
       <section className="research-reader">
+        <details className="issue-picker" key={selectedIssue.id}>
+          <summary>Archive · {entries.length} {entries.length === 1 ? "issue" : "issues"}</summary>
+          {entries.map(({ slug, issue }) => (
+            <Link key={slug} href={`/research/${slug}`} prefetch={false} aria-current={issue.id === selectedIssue.id ? "page" : undefined}>
+              {issue.date}<span>{issue.papers.length} papers</span>
+            </Link>
+          ))}
+        </details>
         <aside className="issue-rail" aria-label="Weekly research issues">
           <div className="issue-rail-head">
-            <div><div className="meta">WEEKLY ISSUES</div><strong>{String(entries.length).padStart(2, "0")} ISSUES</strong></div>
+            <div className="meta">Archive · {entries.length}</div>
             <span className="meta">NEWEST FIRST</span>
           </div>
           {years.map((year) => (
@@ -54,8 +65,7 @@ export function ResearchArchive({ issues, selectedIssue }: { issues: ResearchIss
               <div className="issue-year-label">{year}</div>
               {entries.filter((entry) => entry.issue.date.startsWith(year)).map((entry) => (
                 <Link prefetch={false} className={`issue-list-link ${entry.issue.id === selectedIssue.id ? "active" : ""}`} href={`/research/${entry.slug}`} key={entry.issue.id} aria-current={entry.issue.id === selectedIssue.id ? "page" : undefined}>
-                  <strong><span aria-hidden="true" />{entry.label}</strong>
-                  <span>{issueTitle(entry.issue.date)}</span>
+                  <strong><span aria-hidden="true" />{entry.issue.date}</strong>
                   <small>{String(entry.issue.papers.length).padStart(2, "0")} PAPERS</small>
                 </Link>
               ))}
@@ -63,15 +73,30 @@ export function ResearchArchive({ issues, selectedIssue }: { issues: ResearchIss
           ))}
         </aside>
 
-        <article className="research-issue-content">
+        <article className="research-issue-content" id="brief-top">
           <header className="research-issue-header">
-            <div className="meta">WEEKLY RESEARCH BRIEF · ISSUE {String(issueNumber).padStart(3, "0")}</div>
+            <div className="meta">Issue {String(issueNumber).padStart(3, "0")} · AI-generated summaries</div>
             <h2>{issueTitle(selectedIssue.date)}</h2>
-            <div className="research-issue-meta">
-              <span>{selectedEntry?.label ?? selectedIssue.dateRange} · {selectedIssue.papers.length} PAPERS</span>
-              <span>GENERATED {new Date(selectedIssue.generatedAt).toLocaleDateString("en-SG", { day: "2-digit", month: "short", year: "numeric" })}</span>
-            </div>
+            {range && range !== selectedIssue.date && range.toUpperCase() !== displayDate.toUpperCase() &&
+              <div className="research-issue-meta">{range}</div>}
           </header>
+          {selectedIssue.papers.length > 0 && (
+            <nav className="brief-index" aria-label="Paper navigation">
+              <button popoverTarget="paper-contents">Contents · {selectedIssue.papers.length} papers ↓</button>
+              <a href="#brief-top">Top ↑</a>
+              <PaperContents>
+                <div className="index-heading">
+                  <span className="meta">Contents · {selectedIssue.date}</span>
+                  <button popoverTarget="paper-contents" popoverTargetAction="hide">Close ×</button>
+                </div>
+                {selectedIssue.papers.map((paper, i) => (
+                  <a key={paper.id} href={`#${encodeURIComponent(paper.id)}`}>
+                    <span className="meta">{String(i + 1).padStart(2, "0")}</span>{paper.title}
+                  </a>
+                ))}
+              </PaperContents>
+            </nav>
+          )}
 
           {selectedIssue.warnings?.length ? <aside className="research-warning"><p>⚠️ {selectedIssue.warnings.join("；")}</p></aside> : null}
           {selectedIssue.trackDistribution?.length ? <div className="research-email-summary"><strong>本期赛道分布：</strong>{selectedIssue.trackDistribution.map((item) => `${item.label} ${item.count}`).join(" · ")}</div> : null}
