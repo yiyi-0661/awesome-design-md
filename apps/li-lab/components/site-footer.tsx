@@ -5,7 +5,9 @@ import Link from "next/link";
 export function SiteFooter() {
   const replayBirthdayGift = (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
-    window.history.pushState({}, "", "/?birthday=1");
+    const url = new URL(window.location.href);
+    url.searchParams.set("birthday", "1");
+    window.history.replaceState(null, "", url);
     window.dispatchEvent(new Event("li-lab:replay-birthday-gift"));
   };
 
