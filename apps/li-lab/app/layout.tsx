@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { WorkspaceProvider } from "@/components/workspace-store";
+import { BirthdayGift } from "@/components/birthday-gift";
 
 export const metadata: Metadata = {
   title: { default: "Li Lab", template: "%s · Li Lab" },
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <SiteNav />
           {children}
           <SiteFooter />
+          <BirthdayGift />
         </WorkspaceProvider>
       </body>
     </html>
