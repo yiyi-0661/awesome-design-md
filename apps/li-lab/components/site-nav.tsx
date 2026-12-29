@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useRef } from "react";
 
 const links = [
   ["Research", "/research"],
@@ -13,17 +14,30 @@ const links = [
 
 export function SiteNav() {
   const pathname = usePathname();
+  const menu = useRef<HTMLElement>(null);
+  const current = links.find(([, href]) => pathname.startsWith(href))?.[0]
+    ?? (pathname === "/login" ? "Workspace" : "Home");
+  const items = links.map(([label, href]) => (
+    <Link key={href} href={href} aria-current={label === current ? "page" : undefined}>
+      {label}
+    </Link>
+  ));
   return (
     <header className="site-nav">
       <Link className="wordmark" href="/" aria-label="Li Lab — return to homepage">
         Li Lab
       </Link>
-      <nav aria-label="Primary navigation">
-        {links.map(([label, href]) => (
-          <Link key={href} href={href} aria-current={pathname.startsWith(href) ? "page" : undefined}>
-            {label}
-          </Link>
-        ))}
+      <nav className="desktop-links" aria-label="Primary navigation">{items}</nav>
+      <button className="menu-trigger" popoverTarget="mobile-menu" aria-label={`Menu · ${current}`}>
+        {current}
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22">
+          <path d="M1 8h20M1 14h20" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+      </button>
+      <nav key={pathname} ref={menu} id="mobile-menu" popover="auto" aria-label="Mobile navigation"
+        onClick={(event) => { if ((event.target as Element).closest("a")) menu.current?.hidePopover(); }}>
+        {items}
+        <Link href="/login">Manage workspace</Link>
       </nav>
     </header>
   );
