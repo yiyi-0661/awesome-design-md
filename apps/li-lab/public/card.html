@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Happy Birthday</title>
+<style>
+  body { margin:0; background:#faf6ef; color:#243f68; text-align:center; font:16px/1.8 Georgia,serif }
+  p { margin:42vh auto 0; padding:0 24px }
+  iframe { position:fixed; inset:0; width:100%; height:100%; border:0 }
+</style>
+<p role="status">正在打开贺卡…</p>
+<script>
+  async function openCard() {
+    const status = document.querySelector('p');
+    const fragment = location.hash.slice(1);
+    if (!/^[a-zA-Z0-9_-]{43}$/.test(fragment)) {
+      status.textContent = '请使用邮件里的完整链接打开这张贺卡。';
+      return;
+    }
+    try {
+      // The link fragment stays in the browser. Never put it in a request.
+      const bytes = Uint8Array.from(atob(fragment.replace(/-/g,'+').replace(/_/g,'/')+'='), c=>c.charCodeAt(0));
+      const key = await crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['decrypt']);
+      const response = await fetch('/card.bin', {referrerPolicy:'no-referrer',cache:'no-store'});
+      if (!response.ok) throw new Error();
+      const data = new Uint8Array(await response.arrayBuffer());
+      const content = await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)}, key, data.subarray(12));
+      const frame = document.createElement('iframe');
+      frame.title = 'Happy Birthday';
+      frame.sandbox = 'allow-scripts allow-top-navigation-by-user-activation';
+      frame.srcdoc = new TextDecoder().decode(content);
+      document.body.replaceChildren(frame);
+    } catch {
+      status.textContent = '贺卡未能打开，请检查网络并重新点击邮件里的链接。';
+    }
+  }
+  openCard();
+  window.addEventListener('hashchange', () => location.reload());
+</script>
+</html>
