@@ -23,7 +23,7 @@ function saveGiftMarker() {
   try { window.localStorage.setItem(GIFT_STORAGE_KEY, "opened"); } catch { /* The ritual still completes without persistence. */ }
 }
 
-export function BirthdayGift() {
+export function BirthdayGift({ children }: { children?: React.ReactNode }) {
   const [phase, setPhase] = useState<GiftPhase | null>("package");
   const [blown, setBlown] = useState(false);
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
@@ -72,7 +72,8 @@ export function BirthdayGift() {
     return () => document.body.classList.remove("birthday-gift-open");
   }, [phase]);
 
-  if (!phase) return null;
+  // Only mount the welcome after the birthday ritual, including on replay.
+  if (!phase) return children ?? null;
 
   const openGift = () => {
     if (phase === "package") setPhase("opening");

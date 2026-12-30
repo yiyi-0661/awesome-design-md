@@ -15,6 +15,7 @@ type Workspace = {
   settings: UpdateSettings;
   saveSettings: (settings: UpdateSettings) => Promise<UpdateSettings>;
   cloudMode: boolean;
+  canPreviewWorkspace: boolean;
 };
 
 const WorkspaceContext = createContext<Workspace | null>(null);
@@ -24,21 +25,24 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<UpdateSettings>(defaultSettings);
   const [hydrated, setHydrated] = useState(false);
   const cloudMode = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const [canPreviewWorkspace, setCanPreviewWorkspace] = useState(!cloudMode && process.env.NODE_ENV !== "production");
 
   useEffect(() => {
-    const savedMethods = window.localStorage.getItem("li-lab-methods");
-    const savedSettings = window.localStorage.getItem("li-lab-settings");
     queueMicrotask(() => {
       try {
+        const savedMethods = window.localStorage.getItem("li-lab-methods");
+        const savedSettings = window.localStorage.getItem("li-lab-settings");
         if (savedMethods) {
           const mergedMethods = mergeBundledMethods(JSON.parse(savedMethods) as MethodArticle[]);
           setMethods(mergedMethods);
           window.localStorage.setItem("li-lab-methods", JSON.stringify(mergedMethods));
         }
         if (savedSettings) setSettings(JSON.parse(savedSettings) as UpdateSettings);
-      } catch {
-        window.localStorage.removeItem("li-lab-methods");
-        window.localStorage.removeItem("li-lab-settings");
+      } catch (error) {
+        if (error instanceof SyntaxError) {
+          window.localStorage.removeItem("li-lab-methods");
+          window.localStorage.removeItem("li-lab-settings");
+        }
       } finally {
         setHydrated(true);
       }
@@ -46,7 +50,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     if (cloudMode) {
       void fetch("/api/admin/preferences", { cache: "no-store" })
         .then(async (response) => response.ok ? response.json() as Promise<UpdateSettings> : Promise.reject(new Error("Cloud preferences unavailable")))
-        .then((next) => setSettings(next))
+        .then((next) => { setSettings(next); setCanPreviewWorkspace(true); })
         .catch(() => undefined);
     }
   }, [cloudMode]);
@@ -82,9 +86,10 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         window.localStorage.setItem("li-lab-settings", JSON.stringify(saved));
         return saved;
       },
-      cloudMode
+      cloudMode,
+      canPreviewWorkspace
     }),
-    [cloudMode, hydrated, methods, settings, updateMethods]
+    [canPreviewWorkspace, cloudMode, hydrated, methods, settings, updateMethods]
   );
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
