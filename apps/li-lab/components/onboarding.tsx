@@ -80,6 +80,8 @@ function Guide({ dismiss }: { dismiss: (position?: Position) => void }) {
     const route = steps[to]?.path;
     if (route && route !== path) {
       navigated.current = true;
+      // Don't carry the footer's scroll anchor into a long research issue.
+      window.scrollTo({ top: 0, behavior: "instant" });
       router.replace(route, { scroll: false });
     }
     setStage(to < 0 ? "welcome" : to >= steps.length ? "finish" : to);

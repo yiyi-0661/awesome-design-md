@@ -32,6 +32,8 @@ export function trackTarget(target: HTMLElement, ring: HTMLElement, note: HTMLEl
     Object.assign(note.style, { left: left + "px", top: top + "px", maxHeight: limit + "px" });
   };
 
+  const rail = target.closest(".issue-rail");
+  if (rail) rail.scrollTop = 0;
   const rect = target.getBoundingClientRect();
   const navHeight = document.querySelector(".site-nav")?.getBoundingClientRect().bottom ?? 0;
   if (!target.closest(".site-nav") && (rect.top < navHeight + 12 || rect.bottom > window.innerHeight - 12 ||

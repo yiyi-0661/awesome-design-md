@@ -1,4 +1,4 @@
-html:has(.guide[open]) { overflow: hidden; }
+html:has(.guide[open]) { overflow: hidden; overflow-anchor: none; }
 .footer-meta { flex-wrap: wrap; }
 .footer-meta .tour-replay { font: 12px/1.6 var(--font-subtitle); letter-spacing: .04em; }
 
