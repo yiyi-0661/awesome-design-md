@@ -72,16 +72,18 @@ describe("graduation welcome", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("preserves the editor route through all six steps, including back and finish", () => {
+  it("preserves the editor route through all seven steps, including back and finish", () => {
     route.path = "/methods/drafts";
     mount();
     click(/带我逛逛/);
     const arrow = (key: string) => fireEvent.keyDown(screen.getByRole("dialog"), { key });
     arrow("ArrowRight");
-    expect(screen.getByText(/02 \/ 06/)).toBeInTheDocument();
+    expect(screen.getByText(/02 \/ 07/)).toBeInTheDocument();
     arrow("ArrowLeft");
-    expect(screen.getByText(/01 \/ 06/)).toBeInTheDocument();
-    for (let i = 1; i < 6; i++) click(/下一步/);
+    expect(screen.getByText(/01 \/ 07/)).toBeInTheDocument();
+    for (let i = 1; i < 7; i++) click(/下一步/);
+    expect(screen.getByText("07 / 07 · About")).toBeInTheDocument();
+    expect(screen.getByText(/网站介绍/)).toBeInTheDocument();
     click(/完成/);
     expect(screen.getByText(/科研加油/)).toBeInTheDocument();
     click(/开始探索/);
@@ -92,8 +94,9 @@ describe("graduation welcome", () => {
   it("only visits protected pages for the workspace owner", () => {
     const guest = tourSteps(false, false);
     expect(guest.filter(step => step.nav).map(step => step.section)).toEqual(["Updates", "Analysis"]);
-    expect(guest.every(step => !step.path || ["/research", "/methods"].includes(step.path))).toBe(true);
-    expect(tourSteps(true, false).map(step => step.path)).toEqual([undefined, "/research", "/research", "/updates", "/analysis", "/methods"]);
+    expect(guest.every(step => !step.path || ["/research", "/methods", "/about"].includes(step.path))).toBe(true);
+    expect(guest.at(-1)).toMatchObject({ section: "About", path: "/about", target: ".about-copy p" });
+    expect(tourSteps(true, false).map(step => step.path)).toEqual([undefined, "/research", "/research", "/updates", "/analysis", "/methods", "/about"]);
     expect(tourSteps(true, true).every(step => !step.path)).toBe(true);
   });
 
