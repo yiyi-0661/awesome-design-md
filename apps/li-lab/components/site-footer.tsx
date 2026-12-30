@@ -14,7 +14,12 @@ export function SiteFooter() {
   return (
     <footer className="site-footer">
       <span>LEARN, THINK, CREATE</span>
-      <span className="footer-meta"><Link className="footer-replay" href="/?birthday=1" onClick={replayBirthdayGift}>REOPEN BIRTHDAY GIFT</Link><Link href="/login">MANAGE WORKSPACE</Link><span className="mono">LI LAB · SINGAPORE · 2026</span></span>
+      <span className="footer-meta">
+        <button type="button" lang="zh-CN" className="footer-replay tour-replay" onClick={() => window.dispatchEvent(new Event("li-lab:replay-tour"))}>重新查看使用指引</button>
+        <Link className="footer-replay" href="/?birthday=1" onClick={replayBirthdayGift}>REOPEN BIRTHDAY GIFT</Link>
+        <Link href="/login">MANAGE WORKSPACE</Link>
+        <span className="mono">LI LAB · SINGAPORE · 2026</span>
+      </span>
     </footer>
   );
 }

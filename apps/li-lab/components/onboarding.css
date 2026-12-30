@@ -1,0 +1,126 @@
+html:has(.guide[open]) { overflow: hidden; overflow-anchor: none; }
+.footer-meta { flex-wrap: wrap; }
+.footer-meta .tour-replay { font: 12px/1.6 var(--font-subtitle); letter-spacing: .04em; }
+
+.guide {
+  --guide-blue: #1769c2;
+  --guide-shade: rgb(14 39 70 / 32%);
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  color: var(--navy);
+  background: transparent;
+  font: 14px/1.8 "IBM Plex Sans", var(--font-subtitle);
+}
+.guide[open] { display: grid; place-items: center; }
+.guide::backdrop { background: rgb(14 39 70 / 18%); backdrop-filter: blur(5px); animation: guide-fade .35s ease-out; }
+.guide--tour::backdrop { background: transparent; backdrop-filter: none; }
+.guide--tour:has(.guide-ring[hidden]) { background: var(--guide-shade); }
+.guide-paper {
+  position: relative;
+  width: min(510px, 100% - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 32px 38px 30px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 60px rgb(14 39 70 / 13%), 0 3px 10px rgb(14 39 70 / 5%);
+  animation: guide-reveal .42s cubic-bezier(.22,.68,.32,1);
+}
+.guide-heading { display: flex; gap: 12px; align-items: center; padding-right: 34px; font: 500 23px/1 "Newsreader", Georgia, serif; }
+.guide-heading i { width: 26px; border-top: 1px solid var(--line); }
+.guide .meta { font-size: 11px; letter-spacing: .105em; }
+.guide-paper:focus { outline: none; }
+.guide-close, .guide-plain {
+  padding: 0;
+  min-height: 42px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 14px;
+}
+.guide-close { position: absolute; top: 16px; right: 16px; width: 42px; font: 300 24px/1 var(--font-subtitle); }
+.guide-plain:hover, .guide-close:hover { color: var(--guide-blue); }
+.guide h2 { color: var(--guide-blue); margin: 24px 0 14px; font: 500 27px/1.35 "Songti SC","STSong","Noto Serif SC",serif; letter-spacing: .035em; }
+.guide h2 span { font-size: .82em; }
+.guide p { margin: 0; }
+.guide .guide-lead { margin-bottom: 5px; font-size: 16px; font-weight: 500; }
+.guide .guide-intro { margin-top: 14px; }
+.guide ul { display: grid; gap: 10px; margin: 12px 0 17px; padding: 16px 0; border-block: 1px solid var(--line); list-style: none; }
+.guide li { display: grid; grid-template-columns: 14px 5.6em 1fr; gap: 6px; align-items: baseline; }
+.guide li::before { content: "✦"; color: var(--blue); font-size: 13px; }
+.guide li:nth-child(2)::before { color: var(--pink); }
+.guide li:last-child::before { color: var(--green); }
+.guide li strong { font-weight: 600; }
+.guide li span { color: #415369; }
+.guide .guide-ps { margin-top: 10px; color: var(--muted); font: italic 13px/1.7 "Newsreader",var(--font-subtitle); }
+.guide-actions { display: flex; gap: 24px; align-items: center; margin-top: 24px; }
+.guide .button.primary { min-height: 44px; background: var(--guide-blue); border-color: var(--guide-blue); padding: 8px 22px; transition: background .18s; }
+.guide .button.primary:hover { background: var(--navy); }
+.guide-end { width: min(414px, 100% - 32px); padding-block: 36px; text-align: center; }
+.guide-end h2 { margin-top: 12px; }
+.guide-end .guide-lead { margin-top: 16px; }
+.guide-end .button { margin-top: 22px; }
+.guide-stars { color: var(--blue); width: 136px; }
+.guide-stars path { transform-origin: center; transform-box: fill-box; animation: guide-twinkle 1.8s ease-in-out 2; }
+.guide-stars path:nth-child(3) { animation-delay: .27s; }
+.guide-stars path:nth-child(4) { animation-delay: .48s; }
+
+.guide-ring {
+  position: fixed;
+  border: 1.5px solid var(--blue);
+  box-shadow: 0 0 0 100vmax var(--guide-shade);
+  pointer-events: none;
+}
+.guide-note { width: min(350px, 100% - 28px); padding: 12px 22px 18px; outline: none; animation-duration: .26s; }
+.guide-pinned { position: fixed; }
+.guide-note .meta { color: var(--guide-blue); }
+.guide-note h2 { margin: 4px 0 8px; font: 500 19px/1.5 "IBM Plex Sans",var(--font-subtitle); color: var(--navy); }
+.guide-note p { color: #415369; line-height: 1.75; }
+.guide-row { display: flex; align-items: center; justify-content: space-between; }
+.guide-row .guide-plain { min-width: 44px; font-size: 13px; }
+.guide-controls { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.guide-controls .button.primary { padding-inline: 17px; min-height: 40px; }
+.guide-progress { display: flex; gap: 3px; width: min(23%, 62px); }
+.guide-progress i { flex: 1; height: 2px; background: var(--line); }
+.guide-progress .filled { background: var(--blue); }
+@keyframes guide-fade { from { opacity: 0; } }
+@keyframes guide-reveal { from { opacity: 0; translate: 0 9px; } }
+@keyframes guide-twinkle { 0%, 100% { transform: scale(1); } 50% { transform: scale(.73); opacity: .58; } }
+@media (prefers-reduced-motion: reduce) {
+  .guide::backdrop, .guide-paper, .guide-stars path { animation: none; }
+}
+@media (max-width: 820px) {
+  /* Expose the same route links as the compact menu without opening a second top layer. */
+  body:has(.guide[data-nav-step]) .desktop-links {
+    position: fixed; inset: 60px 0 auto; padding: 10px 22px;
+    display: grid; gap: 0; background: var(--canvas); border-bottom: 1px solid var(--line);
+  }
+  body:has(.guide[data-nav-step]) .desktop-links a { padding: 9px 0; font-size: 16px; }
+  .footer-meta { gap: 10px 16px; }
+  .footer-meta .tour-replay { min-height: 32px; }
+}
+@media (max-width: 500px) {
+  .guide-paper:not(.guide-note) { padding: 26px 22px; }
+  .guide-close { top: 13px; right: 10px; }
+  .guide-paper:not(.guide-note) h2 { font-size: 23px; margin: 19px 0 10px; }
+  .guide li { grid-template-columns: 14px 1fr; gap: 0 5px; }
+  .guide li span { grid-column: 2; font-size: 13px; }
+  .guide ul { gap: 7px; padding: 12px 0; margin: 10px 0 12px; }
+  .guide-actions { margin-top: 18px; gap: 18px; }
+  .guide .button.primary { padding-inline: 15px; }
+  .guide .guide-ps { font-size: 12px; }
+}
+@media (max-height: 520px) {
+  .guide-note { padding: 8px 16px 12px; }
+  .guide-controls { margin-top: 10px; padding-top: 8px; }
+  body:has(.guide[data-nav-step]) .desktop-links { grid-template-columns: repeat(3,1fr); gap: 0 18px; }
+}
