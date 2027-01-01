@@ -7,8 +7,9 @@ import { useWorkspace } from "@/components/workspace-store";
 
 export default function MethodDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { methods } = useWorkspace();
+  const { methods, hydrated, loadError } = useWorkspace();
   const article = methods.find((item) => item.slug === slug && item.status === "published");
+  if (!article && !hydrated) return <main className="page"><p>{loadError ? "Notes unavailable. Reload to retry." : "Loading note…"}</p></main>;
   if (!article) return <main className="page"><div className="empty-state"><p>Reading note not found.</p><Link className="text-link" href="/methods">Return to Methods →</Link></div></main>;
   return (
     <main className="page narrow">

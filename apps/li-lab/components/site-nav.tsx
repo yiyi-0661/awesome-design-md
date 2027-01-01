@@ -1,5 +1,6 @@
 "use client";
 
+import { useWorkspace } from "./workspace-store";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
@@ -17,7 +18,9 @@ export function SiteNav() {
   const menu = useRef<HTMLElement>(null);
   const current = links.find(([, href]) => pathname.startsWith(href))?.[0]
     ?? (pathname === "/login" ? "Workspace" : "Home");
-  const items = links.map(([label, href]) => (
+  const { user } = useWorkspace();
+  const account = <Link href="/login" aria-current={pathname === "/login" ? "page" : undefined}>{user && user.id !== "demo-owner" ? "Account" : "Sign in"}</Link>;
+  const items = links.filter(([, href]) => user?.role === "admin" || !["/analysis", "/updates"].includes(href)).map(([label, href]) => (
     <Link key={href} href={href} aria-current={label === current ? "page" : undefined}>
       {label}
     </Link>
@@ -27,7 +30,7 @@ export function SiteNav() {
       <Link className="wordmark" href="/" aria-label="Li Lab — return to homepage">
         Li Lab
       </Link>
-      <nav className="desktop-links" aria-label="Primary navigation">{items}</nav>
+      <nav className="desktop-links" aria-label="Primary navigation">{items}{account}</nav>
       <button className="menu-trigger" popoverTarget="mobile-menu" aria-label={`Menu · ${current}`}>
         {current}
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22">
@@ -37,7 +40,7 @@ export function SiteNav() {
       <nav key={pathname} ref={menu} id="mobile-menu" popover="auto" aria-label="Mobile navigation"
         onClick={(event) => { if ((event.target as Element).closest("a")) menu.current?.hidePopover(); }}>
         {items}
-        <Link href="/login">Manage workspace</Link>
+        {account}
       </nav>
     </header>
   );

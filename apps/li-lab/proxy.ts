@@ -1,8 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { isOwnerUser } from "@/lib/auth";
 
-const protectedPaths = ["/analysis", "/updates", "/methods/drafts", "/methods/new"];
+const protectedPaths = ["/analysis", "/updates", "/methods/drafts", "/methods/new", "/workspace"];
 
 function isProtected(pathname: string) {
   return protectedPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
@@ -34,10 +33,9 @@ export async function proxy(request: NextRequest) {
   });
   const { data: { user } } = await client.auth.getUser();
 
-  if (protectedRequest && !isOwnerUser(user)) {
+  if (protectedRequest && !user) {
     const login = new URL("/login", request.url);
     login.searchParams.set("next", `${request.nextUrl.pathname}${request.nextUrl.search}`);
-    if (user) login.searchParams.set("error", "unauthorized");
     const redirectResponse = NextResponse.redirect(login);
     response.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));
     return redirectResponse;
@@ -47,5 +45,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/analysis/:path*", "/updates/:path*", "/methods/drafts/:path*", "/methods/new/:path*"]
+  matcher: ["/analysis/:path*", "/updates/:path*", "/methods/drafts/:path*", "/methods/new/:path*", "/workspace/:path*", "/login"]
 };

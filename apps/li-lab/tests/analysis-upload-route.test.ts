@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const { cleanupExpiredAnalysisJobs, initializeAnalysisUpload } = vi.hoisted(() => ({ cleanupExpiredAnalysisJobs: vi.fn(), initializeAnalysisUpload: vi.fn() }));
 
 vi.mock("@/lib/server/analysis-jobs", () => ({ cleanupExpiredAnalysisJobs, initializeAnalysisUpload }));
-vi.mock("@/lib/server/supabase", () => ({ requireOwner: async () => ({ id: "owner-1" }) }));
+vi.mock("@/lib/server/supabase", () => ({ requireAdmin: async () => ({ id: "owner-1" }) }));
 
 import { POST } from "@/app/api/analysis/uploads/route";
 

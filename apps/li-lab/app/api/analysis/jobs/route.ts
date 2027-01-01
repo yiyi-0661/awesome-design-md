@@ -3,13 +3,14 @@ import { analyzePaper } from "@/lib/server/analysis";
 import { analysisErrorResponse } from "@/lib/server/analysis-http";
 import { ANALYSIS_MAX_FILE_BYTES, ANALYSIS_TUS_CHUNK_SIZE, processAnalysisJob } from "@/lib/server/analysis-jobs";
 import { hasAnalysisModelConfig } from "@/lib/server/deepseek";
-import { hasSupabaseServiceConfig, requireOwner } from "@/lib/server/supabase";
+import { hasSupabaseServiceConfig, requireAdmin } from "@/lib/server/supabase";
 import { analysisStartSchema, isTextPdf } from "@/lib/validation";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
 
 export async function GET() {
+  try { await requireAdmin(); } catch (error) { return analysisErrorResponse(error); }
   const uploadMode = hasSupabaseServiceConfig() ? "supabase-tus" : "direct-form";
   return NextResponse.json({
     configured: hasAnalysisModelConfig(),
@@ -25,7 +26,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const owner = await requireOwner();
+    const owner = await requireAdmin();
     if (!hasAnalysisModelConfig()) throw new Error("MODEL_NOT_CONFIGURED");
     if ((request.headers.get("content-type") ?? "").includes("application/json")) {
       const { jobId } = analysisStartSchema.parse(await request.json());

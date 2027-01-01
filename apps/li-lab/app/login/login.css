@@ -1,0 +1,48 @@
+.login-page {
+  min-height: calc(100svh - 142px);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 22px;
+  padding: clamp(28px, 7vh, 84px) 16px;
+}
+.login-card {
+  width: min(100%, 430px);
+  min-width: 0;
+  display: grid;
+  gap: 19px;
+  padding: clamp(22px, 5vw, 38px);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 5px #132c4705, 0 16px 52px #132c4709;
+  font: 400 14px/1.6 var(--font-subtitle);
+}
+.login-card h1 { margin: 0; color: var(--blue); font: 400 clamp(29px, 6vw, 40px)/1.08 Newsreader, serif; letter-spacing: -.03em; }
+.login-card p, .login-secondary, .access-item small { margin: 0; color: var(--muted); font-size: 13px; }
+.login-card form, .login-card details[open] > form { display: grid; gap: 16px; min-width: 0; }
+.login-card label { display: grid; gap: 6px; min-width: 0; }
+.login-card input { width: 100%; min-width: 0; height: 46px; background: white; color: var(--ink); border: 1px solid var(--line); padding: 10px 12px; font-size: 16px; transition: border-color .18s, box-shadow .18s; }
+.login-card input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+.login-card input::placeholder { font-size: 14px; color: var(--muted); }
+.login-tabs { display: flex; border-bottom: 1px solid var(--line); }
+.login-tabs button, .login-input button, button.login-secondary { background: none; border: none; color: var(--muted); padding: 0; }
+.login-tabs button { flex: 1; min-height: 44px; margin-bottom: -1px; border-bottom: 2px solid transparent; transition: color .18s, border-color .18s; }
+.login-tabs button[aria-pressed=true] { border-color: var(--blue); color: var(--blue); }
+.login-input { position: relative; }
+.login-input button { position: absolute; inset: 0 12px 0 auto; color: var(--blue); font-size: 13px; }
+.login-card button:disabled { cursor: not-allowed; opacity: .6; }
+.login-card .button { width: 100%; transition: background-color .18s; }
+.login-card details { border-top: 1px solid var(--line); padding-top: 14px; }
+.login-card summary { cursor: pointer; }
+.login-card details[open] > * + * { margin-top: 14px; }
+.login-secondary { text-align: center; }
+.login-card p .text-link { font-size: inherit; white-space: nowrap; }
+.login-card .login-input input { padding-right: 98px; }
+.login-secondary:hover { color: var(--blue); }
+.access-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; overflow-wrap: anywhere; }
+.access-item button { flex: none; }
+.access-item small { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .login-card form { animation: form-in .2s ease-out; }
+  @keyframes form-in { from { opacity: 0; transform: translateY(3px); } }
+}

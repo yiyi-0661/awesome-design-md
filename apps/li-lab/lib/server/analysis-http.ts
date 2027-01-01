@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 
 const userErrors: Record<string, { status: number; message: string }> = {
+  LOGIN_REQUIRED: { status: 401, message: "Please sign in." },
+  ADMIN_REQUIRED: { status: 403, message: "Administrator access required." },
   FILE_TOO_LARGE: { status: 400, message: "Choose a PDF smaller than 30 MB." },
   INVALID_FILE_TYPE: { status: 400, message: "This file is not a valid PDF." },
   PDF_INVALID: { status: 400, message: "This file is not a valid PDF." },
@@ -22,7 +24,6 @@ const userErrors: Record<string, { status: number; message: string }> = {
 function codeFrom(error: unknown) {
   if (error instanceof ZodError) return "INVALID_REQUEST";
   const message = error instanceof Error ? error.message : "ANALYSIS_FAILED";
-  if (message === "OWNER_REQUIRED") return "OWNER_REQUIRED";
   if (message.startsWith("MODEL_REQUEST_FAILED")) return "MODEL_REQUEST_FAILED";
   if (message === "MODEL_OUTPUT_INCOMPLETE" || message.startsWith("MODEL_SELECTED_") || error instanceof SyntaxError) return "MODEL_OUTPUT_INVALID";
   return message.split(":", 1)[0];
@@ -30,7 +31,6 @@ function codeFrom(error: unknown) {
 
 export function analysisErrorResponse(error: unknown) {
   const code = codeFrom(error);
-  if (code === "OWNER_REQUIRED") return NextResponse.json({ error: "Sign in with the authorized GitHub account.", code }, { status: 401 });
   if (code === "INVALID_REQUEST") return NextResponse.json({ error: "The request was invalid.", code }, { status: 400 });
   const known = userErrors[code];
   if (known) return NextResponse.json({ error: known.message, code }, { status: known.status });

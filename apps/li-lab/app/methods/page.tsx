@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { ModePill, useWorkspace } from "@/components/workspace-store";
 
 export default function MethodsPage() {
-  const { methods, hydrated } = useWorkspace();
+  const { methods, hydrated, user } = useWorkspace();
   const published = methods.filter((item) => item.status === "published");
   const draftCount = methods.filter((item) => item.status === "draft").length;
   return (
@@ -13,6 +13,7 @@ export default function MethodsPage() {
       <PageHeader eyebrow="READING NOTE LIBRARY" title="Methods" intro="Ideas become useful when they can be revisited, questioned, and connected." status={`${published.length} PUBLISHED NOTES\nCOLLABORATIVE WORKSPACE`} />
       <div className="toolbar">
         <ModePill />
+        {user?.role === "admin" && user.id !== "demo-owner" && <Link className="text-link" href="/workspace">Workspace overview →</Link>}
         <Link className="button primary" href="/methods/drafts?new=1">Write a new note →</Link>
       </div>
       {published.map((article) => (
