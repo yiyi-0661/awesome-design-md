@@ -72,17 +72,17 @@ describe("graduation welcome", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("preserves the editor route through all seven steps, including back and finish", () => {
+  it("preserves the editor route through all five steps, including back and finish", () => {
     route.path = "/methods/drafts";
     mount();
     click(/带我逛逛/);
     const arrow = (key: string) => fireEvent.keyDown(screen.getByRole("dialog"), { key });
     arrow("ArrowRight");
-    expect(screen.getByText(/02 \/ 07/)).toBeInTheDocument();
+    expect(screen.getByText(/02 \/ 05/)).toBeInTheDocument();
     arrow("ArrowLeft");
-    expect(screen.getByText(/01 \/ 07/)).toBeInTheDocument();
-    for (let i = 1; i < 7; i++) click(/下一步/);
-    expect(screen.getByText("07 / 07 · About")).toBeInTheDocument();
+    expect(screen.getByText(/01 \/ 05/)).toBeInTheDocument();
+    for (let i = 1; i < 5; i++) click(/下一步/);
+    expect(screen.getByText("05 / 05 · About")).toBeInTheDocument();
     expect(screen.getByText(/网站介绍/)).toBeInTheDocument();
     click(/完成/);
     expect(screen.getByText(/科研加油/)).toBeInTheDocument();
@@ -91,9 +91,9 @@ describe("graduation welcome", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("only visits protected pages for the workspace owner", () => {
+  it("only visits protected pages for administrators", () => {
     const guest = tourSteps(false, false);
-    expect(guest.filter(step => step.nav).map(step => step.section)).toEqual(["Updates", "Analysis"]);
+    expect(guest.filter(step => step.nav).map(step => step.section)).toEqual([]);
     expect(guest.every(step => !step.path || ["/research", "/methods", "/about"].includes(step.path))).toBe(true);
     expect(guest.at(-1)).toMatchObject({ section: "About", path: "/about", target: ".about-copy p" });
     expect(tourSteps(true, false).map(step => step.path)).toEqual([undefined, "/research", "/research", "/updates", "/analysis", "/methods", "/about"]);

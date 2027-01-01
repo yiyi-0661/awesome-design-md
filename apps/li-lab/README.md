@@ -8,10 +8,10 @@ The production-oriented Next.js implementation of the locked Li Lab v0 design.
 - Animated DNA hero with reduced-motion support.
 - Public weekly Research archive and permanent issue pages.
 - HMAC-authenticated Radar preference and issue APIs with five-minute timestamp validation and idempotent ingestion.
-- Split Markdown editor with sanitized GFM, math, local autosave, publishing, and Analysis-to-Methods drafts.
+- Split Markdown editor with sanitized GFM, math, account-scoped cloud autosave (local demo fallback), publishing, and Analysis-to-Methods drafts.
 - Three-part paper analysis workspace with real PDF extraction, verified Crossref/OpenAlex candidates, and DeepSeek structured analysis: Core Method, Reference Origins, and Related Papers.
 - Supabase schema with row-level security, member isolation, revision history, quota records, and private analysis storage.
-- Owner-only GitHub OAuth with protected Analysis, Updates, and Methods Draft routes.
+- Email OTP/password login; verified email allowlist for admins. Owner GitHub login manages the list.
 - Explicit local demo mode when cloud credentials are absent.
 
 ## Run locally
@@ -25,7 +25,7 @@ Without environment variables Research, Methods, and Updates retain their local 
 
 ## Cloud setup
 
-1. Apply `supabase/schema.sql` to a Supabase project and enable GitHub OAuth.
+1. For a **new** database only, apply `supabase/schema.sql`. Apply the email-access migration and follow [Email access](./docs/EMAIL_ACCESS.md) before enabling signups.
 2. Copy `.env.example` to `.env.local` and fill in server-only keys. Never expose the service role, Radar secret, or model keys with a `NEXT_PUBLIC_` prefix.
 3. Configure `chem-research-radar` to sign the exact request bytes using:
 
@@ -35,7 +35,7 @@ Without environment variables Research, Methods, and Updates retain their local 
 
 The Research and Updates data paths switch to Supabase automatically when both `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are present. Analysis runs directly in the Node.js route handler and requires `LLM_API_KEY`. PDFs are parsed in request memory, extracted text is sent to DeepSeek only after explicit per-upload consent, and the uploaded file is not persisted by Li Lab.
 
-Detailed owner-auth and Vercel setup: [`VERCEL_AUTH_PLAN.md`](./docs/VERCEL_AUTH_PLAN.md) and [`VERCEL_DEPLOYMENT.md`](./docs/VERCEL_DEPLOYMENT.md).
+Historical owner-only setup (superseded by email access) and Vercel notes: [`VERCEL_AUTH_PLAN.md`](./docs/VERCEL_AUTH_PLAN.md) and [`VERCEL_DEPLOYMENT.md`](./docs/VERCEL_DEPLOYMENT.md).
 
 ## Quality checks
 

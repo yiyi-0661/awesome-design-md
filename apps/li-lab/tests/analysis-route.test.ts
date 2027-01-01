@@ -10,7 +10,7 @@ vi.mock("@/lib/server/analysis-jobs", () => ({
   processAnalysisJob
 }));
 vi.mock("@/lib/server/deepseek", () => ({ hasAnalysisModelConfig: () => true }));
-vi.mock("@/lib/server/supabase", () => ({ requireOwner: async () => ({ id: "demo-owner" }), hasSupabaseServiceConfig: () => true }));
+vi.mock("@/lib/server/supabase", () => ({ requireAdmin: async () => ({ id: "demo-owner" }), hasSupabaseServiceConfig: () => true }));
 
 import { POST } from "@/app/api/analysis/jobs/route";
 

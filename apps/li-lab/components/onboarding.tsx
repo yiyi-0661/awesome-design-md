@@ -153,7 +153,7 @@ function Coach({ step, path, index, total, move, close }: {
   }, [step, path]);
 
   const loading = step.path && step.path !== path && !fallback;
-  const description = fallback && path === "/login" ? "这个工具需要站主权限。请用授权的 GitHub 账号登录后使用。"
+  const description = fallback && path === "/login" ? "请先登录，再继续使用工作区。"
     : fallback && step.section === "Research" && path === step.path ? "这里暂时没有可读的论文。下次周报发布后，再来看看吧。"
     : step.text;
   return (

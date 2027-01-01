@@ -54,6 +54,7 @@ export type MethodArticle = {
   tags: string[];
   status: "draft" | "published" | "archived";
   author: string;
+  authorId?: string;
   updatedAt: string;
   version: number;
   sourceAnalysisId?: string;

@@ -29,7 +29,7 @@ function slugify(value: string) {
 }
 
 function makeDraft(): MethodArticle {
-  const id = `method-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const id = crypto.randomUUID();
   return {
     id,
     slug: `untitled-${id}`,
@@ -56,7 +56,7 @@ function formatUpdated(value: string) {
 function DraftWorkspace() {
   const router = useRouter();
   const params = useSearchParams();
-  const { methods, hydrated, saveMethod, archiveMethod, restoreMethod, deleteMethod } = useWorkspace();
+  const { user, cloudMode, loadError, methods, hydrated, saveMethod, archiveMethod, restoreMethod, deleteMethod } = useWorkspace();
   const [collection, setCollection] = useState<Collection>("active");
   const [editorMode, setEditorMode] = useState<EditorMode>("edit");
   const [selectedId, setSelectedId] = useState("");
@@ -67,6 +67,9 @@ function DraftWorkspace() {
   const [tags, setTags] = useState("");
   const [dirty, setDirty] = useState(false);
   const [saveMessage, setSaveMessage] = useState("Saved");
+  const canPublish = user?.role === "admin";
+  const [failure, setFailure] = useState("");
+  const editNumber = useRef(0);
   const initialized = useRef(false);
   const createdFromQuery = useRef(false);
 
@@ -81,9 +84,9 @@ function DraftWorkspace() {
     router.replace(`/methods/drafts?draft=${encodeURIComponent(id)}`, { scroll: false });
   }, [router]);
 
-  const createDraft = useCallback(() => {
+  const createDraft = useCallback(async () => {
     const draft = makeDraft();
-    saveMethod(draft);
+    if (!await saveMethod(draft)) return setFailure("Could not create a draft. Please retry.");
     setCollection("active");
     selectDraft(draft.id);
   }, [saveMethod, selectDraft]);
@@ -113,8 +116,11 @@ function DraftWorkspace() {
     });
   }, [activeDrafts, createDraft, hydrated, methods, params, router, trashDrafts]);
 
+  const opened = useRef("");
   useEffect(() => {
-    if (!selected) return;
+    if (!selected || selected.id === opened.current) return;
+    opened.current = selected.id;
+    editNumber.current++;
     queueMicrotask(() => {
       setTitle(selected.title);
       setExcerpt(selected.excerpt);
@@ -140,13 +146,16 @@ function DraftWorkspace() {
     } satisfies MethodArticle;
   }, [content, excerpt, selected, tags, title]);
 
-  const persistDraft = useCallback(() => {
+  const persistDraft = useCallback(async () => {
     const article = buildArticle("draft");
-    if (!article) return null;
-    saveMethod(article);
-    setDirty(false);
-    setSaveMessage(`Saved at ${new Date(article.updatedAt).toLocaleTimeString("en-SG", { hour: "2-digit", minute: "2-digit" })}`);
-    return article;
+    if (!article) return false;
+    const n = editNumber.current;
+    setSaveMessage("Saving…");
+    const ok = await saveMethod(article);
+    if (n !== editNumber.current) return false;
+    setSaveMessage(ok ? "Saved at " + new Date().toLocaleTimeString("en-SG", { hour: "2-digit", minute: "2-digit" }) : "Not saved · check connection or version");
+    setDirty(!ok);
+    return ok;
   }, [buildArticle, saveMethod]);
 
   useEffect(() => {
@@ -159,6 +168,7 @@ function DraftWorkspace() {
   }, [content, dirty, excerpt, hydrated, persistDraft, selected, tags, title]);
 
   function markChanged(update: () => void) {
+    editNumber.current++;
     update();
     setDirty(true);
     setSaveMessage("Unsaved changes");
@@ -175,24 +185,24 @@ function DraftWorkspace() {
     }
   }
 
-  function moveToTrash() {
+  async function moveToTrash() {
     if (!selected) return;
-    archiveMethod(selected.id);
+    if (!await archiveMethod(selected.id)) return setFailure("Move failed. Please retry.");
     setCollection("trash");
     setSaveMessage("Moved to trash");
   }
 
-  function restore() {
+  async function restore() {
     if (!selected) return;
-    restoreMethod(selected.id);
+    if (!await restoreMethod(selected.id)) return setFailure("Restore failed. Please retry.");
     setCollection("active");
     setSaveMessage("Restored to active drafts");
   }
 
-  function deletePermanently() {
+  async function deletePermanently() {
     if (!selected || !window.confirm(`Delete “${selected.title}” permanently? This cannot be undone.`)) return;
     const next = trashDrafts.find((item) => item.id !== selected.id);
-    deleteMethod(selected.id);
+    if (!await deleteMethod(selected.id)) return setFailure("Delete failed. Please retry.");
     if (next) selectDraft(next.id);
     else {
       setSelectedId("");
@@ -200,7 +210,7 @@ function DraftWorkspace() {
     }
   }
 
-  function publish() {
+  async function publish() {
     const article = buildArticle("published");
     if (!article) return;
     const result = methodArticleSchema.safeParse(article);
@@ -208,8 +218,19 @@ function DraftWorkspace() {
       setSaveMessage(result.error.issues[0]?.message ?? "Complete the required fields before publishing.");
       return;
     }
-    saveMethod(article);
+    setDirty(false);
+    setSaveMessage("Publishing…");
+    if (!await saveMethod(article)) {
+      setDirty(true);
+      setFailure("Publication failed. Check the connection or choose a different title.");
+      return;
+    }
     router.push(`/methods/${article.slug}`);
+  }
+
+  async function leaveDraft(action: () => void) {
+    setFailure("");
+    if (!dirty || await persistDraft()) action();
   }
 
   const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
@@ -219,24 +240,25 @@ function DraftWorkspace() {
       <header className="drafts-header">
         <div className="stack">
           <Link className="back-link" href="/methods">← Back to Methods</Link>
-          <div className="eyebrow">PRIVATE WRITING WORKSPACE</div>
+          <div className="eyebrow">WRITING WORKSPACE</div>
           <h1>Drafts</h1>
-          <p>Write, organize, and publish research notes.</p>
+          <p>{canPublish ? "Write, organize, and publish research notes." : "Your notes are visible to you and Li Lab administrators."}</p>
         </div>
-        <div className="status">LOCAL WORKSPACE<br />{String(activeDrafts.length).padStart(2, "0")} ACTIVE · {String(trashDrafts.length).padStart(2, "0")} IN TRASH</div>
+        <div className="status">{cloudMode ? "CLOUD" : "LOCAL"} WORKSPACE<br />{String(activeDrafts.length).padStart(2, "0")} ACTIVE · {String(trashDrafts.length).padStart(2, "0")} IN TRASH</div>
       </header>
 
+      {(failure || loadError) && <p role="alert" className="auth-message error">{failure || "Could not load notes. Reload to retry."}</p>}
       <section className="draft-workspace" aria-label="Private Methods draft workspace">
         <aside className="draft-rail">
-          <button className="new-draft-button" type="button" onClick={createDraft}>+ New draft</button>
+          <button className="new-draft-button" type="button" disabled={!hydrated} onClick={() => leaveDraft(createDraft)}>+ New draft</button>
           <label className="draft-search"><span className="sr-only">Search drafts</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search drafts…" /></label>
           <div className="draft-filters" role="tablist" aria-label="Draft collections">
-            <button className={collection === "active" ? "active" : ""} type="button" role="tab" aria-selected={collection === "active"} onClick={() => switchCollection("active")}>ACTIVE · {String(activeDrafts.length).padStart(2, "0")}</button>
-            <button className={collection === "trash" ? "active" : ""} type="button" role="tab" aria-selected={collection === "trash"} onClick={() => switchCollection("trash")}>TRASH · {String(trashDrafts.length).padStart(2, "0")}</button>
+            <button className={collection === "active" ? "active" : ""} type="button" role="tab" aria-selected={collection === "active"} onClick={() => leaveDraft(() => switchCollection("active"))}>ACTIVE · {String(activeDrafts.length).padStart(2, "0")}</button>
+            <button className={collection === "trash" ? "active" : ""} type="button" role="tab" aria-selected={collection === "trash"} onClick={() => leaveDraft(() => switchCollection("trash"))}>TRASH · {String(trashDrafts.length).padStart(2, "0")}</button>
           </div>
           <div className="draft-list">
             {visibleDrafts.map((article) => (
-              <button className={`draft-list-item ${article.id === selectedId ? "selected" : ""}`} type="button" key={article.id} onClick={() => selectDraft(article.id)}>
+              <button className={`draft-list-item ${article.id === selectedId ? "selected" : ""}`} type="button" key={article.id} onClick={() => leaveDraft(() => selectDraft(article.id))}>
                 <strong><span aria-hidden="true" />{article.title}</strong>
                 <small>{article.status === "archived" ? "Moved to trash" : formatUpdated(article.updatedAt)}</small>
               </button>
@@ -246,9 +268,9 @@ function DraftWorkspace() {
         </aside>
 
         <div className="draft-editor">
-          {!hydrated ? <div className="draft-editor-empty"><div><div className="eyebrow">LOADING LOCAL WORKSPACE</div><p>Restoring your private drafts…</p></div></div> : !selected ? (
+          {!hydrated ? <div className="draft-editor-empty"><div><div className="eyebrow">LOADING WORKSPACE</div><p>Restoring your private drafts…</p></div></div> : !selected ? (
             <div className="draft-editor-empty">
-              <div className="eyebrow">{collection === "trash" ? "Trash" : "Private notes"}</div>
+              <div className="eyebrow">{collection === "trash" ? "Trash" : "My notes"}</div>
               <h2>{collection === "trash" ? "Archived notes can be restored here." : "Select a draft or start a new note."}</h2>
             </div>
           ) : (
@@ -257,7 +279,7 @@ function DraftWorkspace() {
                 <span className="meta">CURRENT DRAFT · {selected.title}</span>
                 <div className="draft-editor-actions">
                   <span className={`save-state ${dirty ? "unsaved" : ""}`} role="status">{saveMessage}</span>
-                  {selected.status === "draft" ? <button className="danger-link" type="button" onClick={moveToTrash}>Move to trash</button> : null}
+                  {selected.status === "draft" ? <button className="danger-link" type="button" onClick={() => leaveDraft(moveToTrash)}>Move to trash</button> : null}
                 </div>
               </div>
 
@@ -282,9 +304,9 @@ function DraftWorkspace() {
               </div>
 
               <div className="draft-footer-actions">
-                <span className="meta">{selected.status === "archived" ? "RECOVERABLE DRAFT · LOCAL WORKSPACE" : "PRIVATE UNTIL PUBLISHED"}</span>
+                <span className="meta">{selected.status === "archived" ? "RECOVERABLE DRAFT" : "VISIBLE TO YOU AND ADMINS"}</span>
                 <div className="tag-list">
-                  {selected.status === "archived" ? <><button className="button ghost" type="button" onClick={restore}>Restore</button><button className="button danger" type="button" onClick={deletePermanently}>Delete permanently</button></> : <><button className="button ghost" type="button" onClick={persistDraft}>Save draft</button><button className="button primary" type="button" onClick={publish}>Publish →</button></>}
+                  {selected.status === "archived" ? <><button className="button ghost" type="button" onClick={restore}>Restore</button><button className="button danger" type="button" onClick={deletePermanently}>Delete permanently</button></> : <><button className="button ghost" type="button" onClick={persistDraft}>Save draft</button>{canPublish && <button className="button primary" type="button" onClick={publish}>Publish →</button>}</>}
                 </div>
               </div>
             </>

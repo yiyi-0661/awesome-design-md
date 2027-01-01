@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { githubIdentity, isOwnerUser } from "@/lib/auth";
+import { workspaceUser, type WorkspaceUser } from "@/lib/auth";
 
 function publicKey() {
   return process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -41,21 +41,24 @@ export async function createSupabaseServerClient() {
   });
 }
 
-export async function currentOwner() {
+export async function currentUser(): Promise<WorkspaceUser | null> {
   if (!hasSupabaseConfig()) {
-    return process.env.NODE_ENV !== "production" ? { id: "demo-owner", githubId: "129417133", githubLogin: "local-demo" } : null;
+    return process.env.NODE_ENV === "development" && !process.env.NEXT_PUBLIC_SUPABASE_URL
+      ? { id: "demo-owner", role: "admin", canManageAccess: false } : null;
   }
   const client = await createSupabaseServerClient();
   const { data: { user }, error } = await client.auth.getUser();
-  if (error || !user || !isOwnerUser(user)) return null;
-  const identity = githubIdentity(user);
-  return { id: user.id, githubId: identity.id, githubLogin: identity.login };
+  if (error || !user) return null;
+  const access = await client.rpc("workspace_access");
+  if (access.error) throw new Error("ACCESS_UNAVAILABLE");
+  return workspaceUser(user, access.data);
 }
 
-export async function requireOwner() {
-  const owner = await currentOwner();
-  if (!owner) throw new Error("OWNER_REQUIRED");
-  return owner;
+export async function requireAdmin() {
+  const user = await currentUser();
+  if (!user) throw new Error("LOGIN_REQUIRED");
+  if (user.role !== "admin") throw new Error("ADMIN_REQUIRED");
+  return user;
 }
 
 export async function registerOwnerMember(userId: string, githubId: string, githubLogin: string) {
@@ -63,8 +66,8 @@ export async function registerOwnerMember(userId: string, githubId: string, gith
   const { error } = await client.from("members").upsert({
     user_id: userId,
     github_id: githubId,
-    github_login: githubLogin || `github-${githubId}`,
-    enabled: true
+    github_owner: true,
+    github_login: githubLogin || `github-${githubId}`
   }, { onConflict: "user_id" });
   if (error) throw new Error(`MEMBER_REGISTRATION_FAILED:${error.message}`);
 }

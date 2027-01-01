@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
-import { requireOwner } from "@/lib/server/supabase";
+import { currentUser } from "@/lib/server/supabase";
 
 export async function PrivateWorkspace({ children, next }: { children: React.ReactNode; next: string }) {
-  try {
-    await requireOwner();
-  } catch {
+  const user = await currentUser();
+  if (!user) {
     redirect(`/login?next=${encodeURIComponent(next)}`);
   }
+  if (!next.startsWith("/methods/") && user.role !== "admin") redirect("/methods");
   return children;
 }

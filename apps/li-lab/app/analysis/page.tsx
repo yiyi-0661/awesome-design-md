@@ -34,7 +34,6 @@ type UploadSession = {
   chunkSize: number;
 };
 
-const storedJobKey = "li-lab-analysis-job";
 
 function storageTusEndpoint(supabaseUrl: string) {
   const url = new URL(supabaseUrl);
@@ -48,7 +47,8 @@ function megabytes(bytes: number) {
 
 export default function AnalysisPage() {
   const inputRef = useRef<HTMLInputElement>(null);
-  const { saveMethod } = useWorkspace();
+  const { user, saveMethod } = useWorkspace();
+  const storedJobKey = user ? "li-lab-analysis-job:" + user.id : "";
   const [status, setStatus] = useState<AnalysisStatus>("idle");
   const [fileName, setFileName] = useState("");
   const [result, setResult] = useState<AnalysisResult | null>(null);
@@ -75,6 +75,7 @@ export default function AnalysisPage() {
   }, []);
 
   useEffect(() => {
+    if (!storedJobKey) return;
     const jobId = window.localStorage.getItem(storedJobKey);
     if (!jobId) return;
     activeJobId.current = jobId;
@@ -85,6 +86,7 @@ export default function AnalysisPage() {
       const payload = await readApiResponse<AnalysisJobSnapshot>(response);
       if (stopped) return;
       if (!response.ok || !("status" in payload)) {
+        if ([401, 403, 404, 410].includes(response.status)) window.clearInterval(timer);
         if (response.status === 404 || response.status === 410) window.localStorage.removeItem(storedJobKey);
         return;
       }
@@ -104,7 +106,7 @@ export default function AnalysisPage() {
     void poll();
     timer = window.setInterval(() => void poll(), 1800);
     return () => { stopped = true; window.clearInterval(timer); };
-  }, []);
+  }, [storedJobKey]);
 
   useEffect(() => () => {
     if (!uploadInProgress.current) return;
@@ -181,7 +183,7 @@ export default function AnalysisPage() {
       const session = await readApiResponse<UploadSession>(initResponse);
       if (!initResponse.ok || !("jobId" in session)) throw new Error(apiErrorMessage(session, "The upload could not be prepared."));
       activeJobId.current = session.jobId;
-      window.localStorage.setItem(storedJobKey, session.jobId);
+      if (storedJobKey) window.localStorage.setItem(storedJobKey, session.jobId);
       uploadInProgress.current = true;
       setStatus("uploading");
       await uploadWithTus(file, session, config);
@@ -226,18 +228,19 @@ export default function AnalysisPage() {
   function choose(event: ChangeEvent<HTMLInputElement>) { const file = event.target.files?.[0]; if (file) void analyze(file); }
   function drop(event: DragEvent<HTMLLabelElement>) { event.preventDefault(); setDragging(false); const file = event.dataTransfer.files?.[0]; if (file) void analyze(file); }
 
-  function createDraft() {
+  async function createDraft() {
     if (!result) return;
     const slug = `analysis-${result.id}`;
     const content = `# ${result.title}\n\n> Generated from a private Analysis result. Review every claim before publishing.\n\n## Core Method\n\n${result.coreMethod.body}\n\n${result.coreMethod.evidence.map((item) => `- ${item}`).join("\n")}\n\n## Reference Origins\n\n${result.referenceOrigins.map((item) => `### ${item.title}\n\n**${item.relation}** · DOI: ${item.doi}\n\n${item.note}`).join("\n\n")}\n\n## Related Papers\n\n${result.relatedPapers.map((item) => `### ${item.title}\n\n**${item.relation}** · DOI: ${item.doi}\n\n${item.note}`).join("\n\n")}`;
-    const draft: MethodArticle = { id: `method-${Date.now()}`, slug, title: result.title, excerpt: "An evidence-bounded reading note generated from the Analysis workspace.", content, tags: ["ANALYSIS", "PAPER REVIEW"], status: "draft", author: "Li Lab member", updatedAt: new Date().toISOString(), version: 1, sourceAnalysisId: result.id };
-    saveMethod(draft); setDraftId(draft.id);
+    const draft: MethodArticle = { id: crypto.randomUUID(), slug, title: result.title, excerpt: "An evidence-bounded reading note generated from the Analysis workspace.", content, tags: ["ANALYSIS", "PAPER REVIEW"], status: "draft", author: "Li Lab member", updatedAt: new Date().toISOString(), version: 1, sourceAnalysisId: result.id };
+    if (await saveMethod(draft)) setDraftId(draft.id);
+    else setMessage("Draft could not be saved. Please retry.");
   }
 
   const currentIndex = stages.findIndex((item) => item.status === status);
   return (
     <main className="page narrow analysis-page">
-      <PageHeader eyebrow="SINGLE-PAPER REVIEW" title="Analysis" intro="Read one paper closely, trace where its method comes from, and find the work that belongs beside it." status={`PRIVATE WORKSPACE\n50 SHARED RUNS / MONTH`} />
+      <PageHeader eyebrow="SINGLE-PAPER REVIEW" title="Analysis" intro="Read one paper closely, trace where its method comes from, and find the work that belongs beside it." status={`ADMIN WORKSPACE\nSHARED ANALYSIS`} />
       <div className="analysis-layout">
         <aside className="analysis-sidebar">
           <div className="stack analysis-mode-row"><ModePill /><span className={`mode-pill ${configured ? "ready" : ""}`}>{configured === null ? "CHECKING ANALYSIS API" : configured ? "DEEPSEEK READY" : "SETUP REQUIRED"}</span></div>
@@ -259,7 +262,7 @@ export default function AnalysisPage() {
       </div>
       <div className="processing-notice page-processing-notice">
         <span className="meta">DATA PROCESSING NOTICE</span>
-        <p>By uploading a paper, you agree that its extracted text may be sent to DeepSeek for analysis. Li Lab does not retain the manuscript.</p>
+        <p>By uploading a paper, you agree that its extracted text may be sent to DeepSeek for analysis. Li Lab does not retain the manuscript. Administrators can read results for up to 24 hours.</p>
       </div>
     </main>
   );
