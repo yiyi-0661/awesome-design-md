@@ -1,10 +1,8 @@
 import type { AnalysisJobSnapshot, AnalysisJobState, AnalysisResult } from "@/lib/types";
 import { analyzePaper } from "./analysis";
 import { createSupabaseServiceClient } from "./supabase";
-
-export const ANALYSIS_BUCKET = "analysis-inputs";
-export const ANALYSIS_MAX_FILE_BYTES = 30 * 1024 * 1024;
-export const ANALYSIS_TUS_CHUNK_SIZE = 6 * 1024 * 1024;
+import { ANALYSIS_MAX_FILE_BYTES } from "../pdf-upload";
+import { ANALYSIS_BUCKET, ANALYSIS_TUS_CHUNK_SIZE } from "./analysis-config";
 
 type JobRecord = {
   id: string;

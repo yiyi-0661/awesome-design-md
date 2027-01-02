@@ -4,15 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const { analyzePaper, processAnalysisJob } = vi.hoisted(() => ({ analyzePaper: vi.fn(), processAnalysisJob: vi.fn() }));
 
 vi.mock("@/lib/server/analysis", () => ({ analyzePaper }));
-vi.mock("@/lib/server/analysis-jobs", () => ({
-  ANALYSIS_MAX_FILE_BYTES: 30 * 1024 * 1024,
-  ANALYSIS_TUS_CHUNK_SIZE: 6 * 1024 * 1024,
-  processAnalysisJob
-}));
+vi.mock("@/lib/server/analysis-jobs", () => ({ processAnalysisJob }));
 vi.mock("@/lib/server/deepseek", () => ({ hasAnalysisModelConfig: () => true }));
 vi.mock("@/lib/server/supabase", () => ({ requireAdmin: async () => ({ id: "demo-owner" }), hasSupabaseServiceConfig: () => true }));
 
-import { POST } from "@/app/api/analysis/jobs/route";
+import { GET, POST } from "@/app/api/analysis/jobs/route";
 
 function requestWith(consent: boolean) {
   const form = new FormData();
@@ -27,6 +23,13 @@ describe("Analysis jobs API", () => {
     analyzePaper.mockResolvedValue({ id: "job-1", status: "complete" });
     processAnalysisJob.mockReset();
     processAnalysisJob.mockResolvedValue({ id: "88dbf85f-77f8-48d9-a66f-c99edc68504f", status: "complete" });
+  });
+
+  it("preserves the authorized upload settings endpoint", async () => {
+    expect(await (await GET()).json()).toMatchObject({
+      configured: true, uploadMode: "supabase-tus", bucket: "analysis-inputs",
+      maxFileBytes: 30 * 1024 * 1024, chunkSize: 6 * 1024 * 1024
+    });
   });
 
   it("rejects external processing without explicit consent", async () => {

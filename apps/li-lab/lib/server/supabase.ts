@@ -47,9 +47,15 @@ export async function currentUser(): Promise<WorkspaceUser | null> {
       ? { id: "demo-owner", role: "admin", canManageAccess: false } : null;
   }
   const client = await createSupabaseServerClient();
-  const { data: { user }, error } = await client.auth.getUser();
+  const { data: { session } } = await client.auth.getSession();
+  if (!session?.access_token) return null;
+  // Use the token, never the cookie's user or role. Supplying the JWT explicitly
+  // keeps getUser from holding the SDK session lock while the RPC gets its token.
+  const [{ data: { user }, error }, access] = await Promise.all([
+    client.auth.getUser(session.access_token),
+    client.rpc("workspace_access")
+  ]);
   if (error || !user) return null;
-  const access = await client.rpc("workspace_access");
   if (access.error) throw new Error("ACCESS_UNAVAILABLE");
   return workspaceUser(user, access.data);
 }

@@ -31,9 +31,11 @@ export async function proxy(request: NextRequest) {
       }
     }
   });
-  const { data: { user } } = await client.auth.getUser();
+  // Refresh cookies and redirect obvious guests only. The session itself is
+  // untrusted: every protected page still checks currentUser() on the server.
+  const { data: { session } } = await client.auth.getSession();
 
-  if (protectedRequest && !user) {
+  if (protectedRequest && !session?.access_token) {
     const login = new URL("/login", request.url);
     login.searchParams.set("next", `${request.nextUrl.pathname}${request.nextUrl.search}`);
     const redirectResponse = NextResponse.redirect(login);
