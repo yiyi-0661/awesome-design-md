@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IssueLink } from "./issue-link";
 import { PaperContents } from "./paper-contents";
 import { buildResearchArchive } from "@/lib/research-issues";
 import type { ResearchIssue } from "@/lib/types";
@@ -50,9 +50,9 @@ export function ResearchArchive({ issues, selectedIssue }: { issues: ResearchIss
         <details className="issue-picker" key={selectedIssue.id}>
           <summary>Archive · {entries.length} {entries.length === 1 ? "issue" : "issues"}</summary>
           {entries.map(({ slug, issue }) => (
-            <Link key={slug} href={`/research/${slug}`} prefetch={false} aria-current={issue.id === selectedIssue.id ? "page" : undefined}>
+            <IssueLink key={slug} href={`/research/${slug}`} aria-current={issue.id === selectedIssue.id ? "page" : undefined}>
               {issue.date}<span>{issue.papers.length} papers</span>
-            </Link>
+            </IssueLink>
           ))}
         </details>
         <aside className="issue-rail" aria-label="Weekly research issues">
@@ -64,10 +64,10 @@ export function ResearchArchive({ issues, selectedIssue }: { issues: ResearchIss
             <div className="issue-year" key={year}>
               <div className="issue-year-label">{year}</div>
               {entries.filter((entry) => entry.issue.date.startsWith(year)).map((entry) => (
-                <Link prefetch={false} className={`issue-list-link ${entry.issue.id === selectedIssue.id ? "active" : ""}`} href={`/research/${entry.slug}`} key={entry.issue.id} aria-current={entry.issue.id === selectedIssue.id ? "page" : undefined}>
+                <IssueLink className={`issue-list-link ${entry.issue.id === selectedIssue.id ? "active" : ""}`} href={`/research/${entry.slug}`} key={entry.issue.id} aria-current={entry.issue.id === selectedIssue.id ? "page" : undefined}>
                   <strong><span aria-hidden="true" />{entry.issue.date}</strong>
                   <small>{String(entry.issue.papers.length).padStart(2, "0")} PAPERS</small>
-                </Link>
+                </IssueLink>
               ))}
             </div>
           ))}

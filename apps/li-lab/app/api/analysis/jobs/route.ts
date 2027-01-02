@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { analyzePaper } from "@/lib/server/analysis";
 import { analysisErrorResponse } from "@/lib/server/analysis-http";
-import { ANALYSIS_MAX_FILE_BYTES, ANALYSIS_TUS_CHUNK_SIZE, processAnalysisJob } from "@/lib/server/analysis-jobs";
+import { processAnalysisJob } from "@/lib/server/analysis-jobs";
+import { analysisConfig } from "@/lib/server/analysis-config";
 import { hasAnalysisModelConfig } from "@/lib/server/deepseek";
-import { hasSupabaseServiceConfig, requireAdmin } from "@/lib/server/supabase";
+import { requireAdmin } from "@/lib/server/supabase";
 import { analysisStartSchema, isTextPdf } from "@/lib/validation";
 
 export const runtime = "nodejs";
@@ -11,17 +12,7 @@ export const maxDuration = 300;
 
 export async function GET() {
   try { await requireAdmin(); } catch (error) { return analysisErrorResponse(error); }
-  const uploadMode = hasSupabaseServiceConfig() ? "supabase-tus" : "direct-form";
-  return NextResponse.json({
-    configured: hasAnalysisModelConfig(),
-    provider: "DeepSeek",
-    model: process.env.LLM_MODEL ?? process.env.DEEPSEEK_MODEL ?? "deepseek-flash",
-    maxFileBytes: ANALYSIS_MAX_FILE_BYTES,
-    uploadMode,
-    supabaseUrl: uploadMode === "supabase-tus" ? process.env.NEXT_PUBLIC_SUPABASE_URL : undefined,
-    bucket: uploadMode === "supabase-tus" ? "analysis-inputs" : undefined,
-    chunkSize: ANALYSIS_TUS_CHUNK_SIZE
-  });
+  return NextResponse.json(analysisConfig());
 }
 
 export async function POST(request: Request) {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useWorkspace } from "./workspace-store";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 
@@ -13,22 +13,27 @@ const links = [
   ["About", "/about"]
 ] as const;
 
+function NavPending() {
+  const { pending } = useLinkStatus();
+  return pending ? <span aria-hidden="true" className="nav-pending" /> : null;
+}
+
 export function SiteNav() {
   const pathname = usePathname();
   const menu = useRef<HTMLElement>(null);
   const current = links.find(([, href]) => pathname.startsWith(href))?.[0]
     ?? (pathname === "/login" ? "Workspace" : "Home");
   const { user } = useWorkspace();
-  const account = <Link href="/login" aria-current={pathname === "/login" ? "page" : undefined}>{user && user.id !== "demo-owner" ? "Account" : "Sign in"}</Link>;
+  const account = <Link href="/login" aria-current={pathname === "/login" ? "page" : undefined}>{user && user.id !== "demo-owner" ? "Account" : "Sign in"}<NavPending /></Link>;
   const items = links.filter(([, href]) => user?.role === "admin" || !["/analysis", "/updates"].includes(href)).map(([label, href]) => (
     <Link key={href} href={href} aria-current={label === current ? "page" : undefined}>
-      {label}
+      {label}<NavPending />
     </Link>
   ));
   return (
     <header className="site-nav">
       <Link className="wordmark" href="/" aria-label="Li Lab — return to homepage">
-        Li Lab
+        Li Lab<NavPending />
       </Link>
       <nav className="desktop-links" aria-label="Primary navigation">{items}{account}</nav>
       <button className="menu-trigger" popoverTarget="mobile-menu" aria-label={`Menu · ${current}`}>

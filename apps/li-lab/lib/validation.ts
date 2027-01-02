@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { ANALYSIS_MAX_FILE_BYTES } from "./pdf-upload";
+export { isTextPdf } from "./pdf-upload";
 
 export const updateSettingsSchema = z.object({
   topics: z
@@ -30,7 +32,7 @@ export const methodArticleSchema = z.object({
 
 export const analysisUploadSchema = z.object({
   fileName: z.string().trim().min(1).max(255),
-  size: z.number().int().min(1).max(30 * 1024 * 1024),
+  size: z.number().int().min(1).max(ANALYSIS_MAX_FILE_BYTES),
   contentType: z.literal("application/pdf")
 });
 
@@ -40,11 +42,6 @@ export const analysisStartSchema = z.object({
 
 export function normalizeTopic(value: string) {
   return value.trim().replace(/\s+/g, " ");
-}
-
-export function isTextPdf(file: Pick<File, "name" | "type" | "size">) {
-  const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
-  return isPdf && file.size > 0 && file.size <= 30 * 1024 * 1024;
 }
 
 export function safeDisplayFileName(value: string) {
